@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tương tác với thế giới 3D có vật lý thật bằng hai bàn tay qua webcam (MediaPipe + Rapier + Three.js)." />
+    <title>Hand Physics Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23151a22'/%3E%3Cpath d='M22 44V24a3 3 0 016 0v12V18a3 3 0 016 0v18-14a3 3 0 016 0v16-8a3 3 0 016 0v10c0 8-6 14-14 14h-2c-5 0-8-3-10-6l-6-9a3 3 0 015-3z' fill='%23ffb48a'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+    <script type="module" src="./depth3d/depth3d.js"></script>
+    <script type="module" src="./kineverse/hand-stabilizer.js"></script>
+    <script type="module" src="./kineverse/modes.js"></script>
+    <script type="module" src="./maps/index.js"></script>
+    <script type="module" crossorigin src="./assets/index-DdAkfjPI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BfxmCZc8.css">
+    <link rel="stylesheet" href="./maps/maps.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+
+      <header id="topbar" class="glass">
+        <div class="brand">
+          <span class="logo">✋</span>
+          <div>
+            <h1>Hand Physics Lab</h1>
+            <p>Thị giác máy tính · vật lý thời gian thực</p>
+          </div>
+        </div>
+        <div class="pills">
+          <span class="pill" id="st-source"><i></i><b>Chưa bật</b></span>
+          <span class="pill" id="st-model"><i></i><b>Mô hình</b></span>
+          <span class="pill mono" id="st-perf">— fps</span>
+          <span class="pill mono" id="st-track">tracking —</span>
+        </div>
+        <nav class="actions">
+          <button id="btn-demo" title="Xem bàn tay mô phỏng làm mẫu">▶ Demo</button>
+          <button id="btn-livetest" title="Đo độ chính xác trên chính phiên webcam của bạn">🎯 Kiểm tra</button>
+          <button id="btn-recenter" title="Căn giữa vùng làm việc theo vị trí tay hiện tại (R)">⌖ Căn giữa</button>
+          <button id="btn-reset" title="Đặt lại vật thể (Backspace)">↺ Đặt lại</button>
+          <button id="btn-settings" class="icon" title="Cài đặt">⚙</button>
+          <button id="btn-help" class="icon" title="Hướng dẫn (H)">?</button>
+        </nav>
+      </header>
+
+      <section id="hands">
+        <article class="hand-card glass" id="hand-Left" data-side="Left">
+          <header><span class="dot"></span><h2>Tay trái</h2><em class="state">Không thấy</em></header>
+          <div class="gesture">—</div>
+          <div class="meter"><label>Chụm</label><div class="bar"><i class="pinch"></i></div></div>
+          <div class="meter"><label>Nắm</label><div class="bar"><i class="grab"></i></div></div>
+          <div class="holding"></div>
+        </article>
+        <article class="hand-card glass" id="hand-Right" data-side="Right">
+          <header><span class="dot"></span><h2>Tay phải</h2><em class="state">Không thấy</em></header>
+          <div class="gesture">—</div>
+          <div class="meter"><label>Chụm</label><div class="bar"><i class="pinch"></i></div></div>
+          <div class="meter"><label>Nắm</label><div class="bar"><i class="grab"></i></div></div>
+          <div class="holding"></div>
+        </article>
+      </section>
+
+      <div id="preview" class="glass">
+        <div class="preview-frame"><canvas id="preview-canvas"></canvas></div>
+        <div class="preview-label">Camera · điểm khớp</div>
+      </div>
+
+      <div id="tooltip" class="glass" hidden></div>
+      <section id="livetest" class="glass" hidden>
+        <header><h2 id="lt-title">Kiểm tra độ chính xác</h2><span class="lt-buttons"><button id="lt-skip">Bỏ qua bước</button><button id="lt-cancel" class="icon">✕</button></span></header>
+        <p id="lt-text"></p>
+        <div class="bar lt-progress"><i id="lt-bar"></i></div>
+        <p id="lt-live" class="mono"></p>
+        <div id="lt-result"></div>
+        <p class="privacy">Chỉ ghi lại toạ độ khớp tay (không lưu hình ảnh). Báo cáo chỉ được tải xuống máy bạn khi bạn bấm nút.</p>
+      </section>
+      <div id="toasts"></div>
+      <div id="hint" class="glass" hidden></div>
+
+      <aside id="settings" class="glass" hidden>
+        <header><h2>Cài đặt</h2><button class="icon close" data-close="settings">✕</button></header>
+        <div class="group">
+          <h3>Camera &amp; theo dõi</h3>
+          <label class="row">Camera<select id="camera-select"><option value="">Mặc định</option></select></label>
+          <label class="range">Góc nhìn camera (FOV) <output></output><input type="range" data-setting="fovDeg" min="40" max="95" step="1" /></label>
+          <label class="range">Kích thước bàn tay <output></output><input type="range" data-setting="handScale" min="0.75" max="1.25" step="0.01" /></label>
+          <label class="range">Làm mượt <output></output><input type="range" data-setting="smoothing" min="0" max="1" step="0.05" /></label>
+          <label class="range">Bù độ trễ (ms) <output></output><input type="range" data-setting="predictionMs" min="0" max="40" step="1" /></label>
+          <label class="range">Độ phân giải xử lý (px) <output></output><input type="range" data-setting="inputWidth" min="480" max="1920" step="160" /></label>
+          <label class="toggle"><input type="checkbox" data-setting="autoZoom" /> Tự phóng to khi tay ở xa (vẫn bắt được tay nhỏ)</label>
+        </div>
+        <div class="group">
+          <h3>Ánh xạ không gian</h3>
+          <label class="range">Độ nhạy ngang/dọc <output></output><input type="range" data-setting="motionGain" min="0.8" max="2.6" step="0.05" /></label>
+          <label class="range">Độ nhạy chiều sâu <output></output><input type="range" data-setting="depthGain" min="0.8" max="3.2" step="0.05" /></label>
+          <label class="toggle"><input type="checkbox" data-setting="autoCenter" /> Tự căn giữa khi thấy tay lần đầu</label>
+        </div>
+        <div class="group">
+          <h3>Tương tác</h3>
+          <label class="range">Lực nắm tối đa (N) <output></output><input type="range" data-setting="gripStrength" min="15" max="120" step="1" /></label>
+          <label class="toggle"><input type="checkbox" data-setting="assist" /> Hỗ trợ cử chỉ (chụm / nắm tay)</label>
+        </div>
+        <div class="group">
+          <h3>Hiển thị</h3>
+          <label class="row">Kiểu bàn tay<select id="hand-style"><option value="realistic">Tay người (da, móng)</option><option value="skeleton">Khung xương khớp</option></select></label>
+          <label class="row">Màu da<select id="skin-tone"><option value="light">Sáng</option><option value="warm">Ấm</option><option value="tan">Rám nắng</option><option value="deep">Đậm</option></select></label>
+          <label class="toggle"><input type="checkbox" data-setting="showDenseKeypoints" /> 60 điểm khớp trên khung camera (21 đo + 39 suy ra)</label>
+          <label class="toggle"><input type="checkbox" data-setting="showPreview" /> Khung camera</label>
+          <label class="toggle"><input type="checkbox" data-setting="showCues" /> Gợi ý chiều sâu</label>
+          <label class="toggle"><input type="checkbox" data-setting="showColliders" /> Hiện khối va chạm (debug)</label>
+          <label class="toggle"><input type="checkbox" id="sound-toggle" checked /> Âm thanh va chạm</label>
+        </div>
+        <footer><button id="btn-defaults">Khôi phục mặc định</button></footer>
+      </aside>
+
+      <div id="help" class="modal" hidden>
+        <div class="modal-card glass">
+          <header><h2>Cách tương tác</h2><button class="icon close" data-close="help">✕</button></header>
+          <div class="help-grid">
+            <div><b>🤏 Kẹp</b><p>Đưa ngón cái và ngón trỏ chạm hai phía vật (bút chì, bi, khối gỗ) rồi khép lại để nhặt.</p></div>
+            <div><b>✊ Nắm</b><p>Ôm vật bằng lòng bàn tay và các ngón (cốc, chai, tạ). Mở tay ra để thả.</p></div>
+            <div><b>🙌 Hai tay</b><p>Cầm một vật bằng cả hai tay để nâng vật nặng hoặc xoay nó như vô lăng.</p></div>
+            <div><b>🎯 Ném</b><p>Vung tay rồi mở ngón khi đang chuyển động — vật giữ nguyên quán tính.</p></div>
+            <div><b>👉 Đẩy / búng</b><p>Ngón tay và lòng bàn tay có va chạm vật lý: đẩy domino, lăn bóng, gõ cốc.</p></div>
+            <div><b>⚖ Khối lượng</b><p>Vật nặng (tạ 3 kg) theo tay chậm hơn và có thể tuột khỏi tay nếu giật mạnh.</p></div>
+          </div>
+          <h3>Mẹo để theo dõi chính xác</h3>
+          <ul>
+            <li>Đủ sáng, ngồi cách camera ~40–60 cm, cả hai bàn tay nằm trong khung hình.</li>
+            <li>Nhấn <kbd>R</kbd> (Căn giữa) khi tay đang ở tư thế thoải mái để đặt điểm gốc vùng làm việc.</li>
+            <li>Quan sát vòng tròn bóng dưới đầu ngón tay để ước lượng chiều sâu; chấm xanh = đã chạm.</li>
+            <li>Đầu ngón chuyển <span class="c-green">xanh</span> khi chạm, <span class="c-gold">vàng</span> khi đang cầm.</li>
+          </ul>
+          <h3>Phím tắt</h3>
+          <p class="keys"><kbd>N</kbd> chọn Map &amp; Nhiệm vụ · <kbd>M</kbd> đổi Mode (Move/Rotate/Scale) · <kbd>R</kbd> căn giữa · <kbd>Backspace</kbd> đặt lại vật · <kbd>H</kbd> hướng dẫn · <kbd>C</kbd> khung camera · <kbd>D</kbd> debug va chạm · Chế độ chuột: <kbd>chuột trái</kbd> nắm, <kbd>chuột phải</kbd> kẹp, <kbd>lăn</kbd> độ cao, <kbd>Q</kbd>/<kbd>E</kbd> xoay, <kbd>F</kbd> nghiêng tay</p>
+        </div>
+      </div>
+
+      <div id="start" class="modal">
+        <div class="start-card glass">
+          <div class="hero">✋🌐</div>
+          <h1>Hand Physics Lab</h1>
+          <p class="lead">Dùng hai bàn tay thật trước webcam để cầm, ném, xếp chồng và đẩy các vật 3D có khối lượng, ma sát và độ nảy như thật.</p>
+          <div class="start-actions">
+            <button id="start-camera" class="primary">📷 Bật camera</button>
+            <button id="start-mouse">🖱 Thử bằng chuột</button>
+            <label class="file-btn">🎞 Dùng file video<input type="file" id="video-file" accept="video/*" hidden /></label>
+          </div>
+          <p id="start-status" class="status">Đang tải mô hình nhận diện bàn tay…</p>
+          <p class="privacy">🔒 Hình ảnh được xử lý hoàn toàn trên máy của bạn, không gửi đi đâu.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+HAND PHYSICS LAB
+
+Chay ung dung 3D tu webcam, khong can cai dat ung dung hay tai them model.
+
+CHAY UNG DUNG
+  Windows: nhap dup CHAY-THU-Windows.bat.
+  macOS/Linux: mo Terminal trong thu muc, chay sh chay-thu-mac-linux.sh.
+  Trinh duyet mo tai http://localhost:8765/. Dung dong cua so may chu khi dang choi.
+  Khuyen dung Chrome hoac Edge ban moi; cho phep truy cap webcam khi duoc hoi.
+  Khong mo truc tiep index.html: webcam can localhost hoac HTTPS.
+
+BAT DAU
+  Bam "Bat camera" va cho phep camera. Ngoi cach webcam 40-60 cm, du anh sang.
+  Khong co webcam? Chon "Thu bang chuot" hoac "Demo".
+
+DIEU KHIEN
+  Kep: dat ngon cai va ngon tro hai phia vat roi khep lai.
+  Nam: om vat bang long ban tay va cac ngon; mo tay de tha.
+  Hai tay: cam mot vat bang ca hai tay de nang hoac xoay.
+  Nem: vung tay roi mo ngon. Ngon tay va long ban tay cung day duoc vat.
+  Phim tat: R can giua, Backspace dat lai vat, H mo huong dan.
+
+CAMERA 3D (CAMERA DO SAU) - TUY CHON
+  Ho tro: Orbbec Astra / Astra Pro / Astra S, ASUS Xtion, Kinect (qua OpenNI2), Intel RealSense.
+  Camera 3D do khoang cach that toi tung diem khop, nen vi tri tay theo chieu sau chinh xac hon
+  nhieu so voi uoc luong tu kich thuoc ban tay tren webcam thuong.
+
+  1. Kiem tra ket noi: nhap dup KIEM-TRA-CAMERA-3D.bat. File nay liet ke camera 3D dang cam,
+     tinh trang driver tung phan (do sau / mau / am thanh) va cach sua neu loi.
+  2. Orbbec Astra Pro can driver rieng cho cam bien do sau (Windows bao "ma loi 28" neu thieu):
+     tai "OpenNI SDK" (OpenNI2) cho Windows tu trang Orbbec Developers, chay SensorDriver_*.exe
+     trong thu muc Driver, roi giai nen thu muc SDK (co OpenNI2.dll) vao depth3d\OpenNI2.
+     RealSense: cai Intel RealSense SDK 2.0.
+  3. Nhap dup CHAY-CAMERA-3D.bat (can Python 3). Orbbec khong can cai them goi Python nao;
+     voi RealSense, lan dau file nay tu cai pyrealsense2.
+     Giu cua so do mo, roi mo ung dung nhu binh thuong (CHAY-THU-Windows.bat).
+     macOS/Linux: python3 depth3d/bridge.py --install
+  4. Trong ung dung bam "Camera 3D": xem trang thai ket noi, anh do sau, va bam
+     "Dung camera mau cua camera 3D" (do sau chi khop voi camera mau cua chinh camera 3D).
+     Moi ban tay duoc "khoa" thanh mot vung 3D rieng (bo nen, vat xung quanh, cang tay, tay kia)
+     va chuyen thanh point cloud; khung xuong 21 khop duoc khop vao point cloud do.
+     Che do "Point cloud 3D": cloud cua tay (xanh = trai, cam = phai), khung xuong trang,
+     nen bi loai hien cham mo. Keo chuot de xoay, lan de phong to.
+     KHOANG CACH: camera 3D (Astra) chi do duoc tu ~0.6 m. Tay gan hon thi hien thanh vung den
+     (khong co do sau) va khong co point cloud. Giu tay cach camera 0.6 - 1.2 m; neu camera nhin
+     tu tren xuong, de tay cach mat ban 15 cm tro len de tach duoc tay khoi mat ban.
+     Canh xung quanh hien mo (tat bang "Hien mo canh xung quanh"); nut o goc khung xem de phong to.
+     Cham xanh = khop nam tren cloud cua tay, vang = khop lech nhe nen bam vao diem cloud gan nhat,
+     do = khong (bi che hoac lech xa ngoai tay).
+     "Tu can chinh lien tuc theo ban tay" (mac dinh bat) tu keo "Lech ngang / Lech doc" cho cham
+     khop nam dung tren ban tay sau vai giay giu tay trong khung hinh.
+     Neu cloud an ca vat dang cam / thieu dau ngon, chinh "Do day vung khoa quanh tay".
+     Neu van lech, chinh tay "Lech ngang / Lech doc / Ti le" hoac bam "Tu can chinh".
+  Khong co camera 3D thi ung dung van chay binh thuong bang webcam.
+  Go bo: xoa dong depth3d.js trong index.html va chep lai assets tu depth3d\backup.
+
+QUYEN RIENG TU
+  Hinh anh duoc xu ly ngay tren may. Ung dung khong gui hinh anh webcam di dau.
+
+Nhan dien tay: MediaPipe Hand Landmarker (Apache-2.0).
+Mo hinh ban tay 3D: WebXR Input Profiles generic-hand (MIT).
+
+KINEVERSE MODE (MOVE / ROTATE / SCALE)
+  Doi mode: gio HAI NGON (tro + giua duoi, nhan + ut gap) bang tay KHONG cam vat, phim M,
+  hoac bam o "MODE" tren thanh tren cung. Thu tu: MOVE -> ROTATE -> SCALE -> MOVE.
+  MOVE  : nhu ban goc, vat di theo tay.
+  ROTATE: kep/nam vat roi keo tay: ngang = xoay, len/xuong = lat, toi/lui = nghieng. Vat dung yen tai cho.
+  SCALE : kep/nam vat roi keo tay len = to ra, xuong = nho lai (0.3x - 2.6x). Khoi luong giu nguyen.
+  Backspace dat lai vat ve kich thuoc goc. Go bo: xoa dong kineverse/modes.js trong index.html.

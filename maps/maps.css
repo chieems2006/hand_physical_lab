@@ -1,0 +1,327 @@
+/* Giao diện chọn Map 3D & HUD Nhiệm vụ cho Hand Physics Lab */
+
+#btn-maps {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(122, 92, 255, 0.28));
+  border-color: rgba(0, 229, 255, 0.45);
+  font-weight: 600;
+  color: #f0f9ff;
+}
+#btn-maps:hover {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.36), rgba(122, 92, 255, 0.42));
+  border-color: rgba(0, 229, 255, 0.75);
+}
+
+#pill-map-status {
+  cursor: pointer;
+  user-select: none;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.16);
+}
+#pill-map-status i {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+#pill-map-status:hover {
+  background: rgba(14, 116, 144, 0.3);
+}
+
+/* Bảng HUD Nhiệm vụ góc phải trên */
+#mission-hud {
+  position: absolute;
+  top: 84px;
+  right: 12px;
+  width: 318px;
+  z-index: 6;
+  padding: 12px 14px;
+  transition: opacity 0.2s, transform 0.2s, border-color 0.25s;
+}
+#mission-hud[hidden] {
+  display: none;
+}
+#mission-hud.minimized .mh-body {
+  display: none;
+}
+#mission-hud.status-win {
+  border-color: rgba(24, 226, 137, 0.72);
+  box-shadow: 0 10px 32px rgba(24, 226, 137, 0.18);
+}
+#mission-hud.status-warn {
+  border-color: rgba(255, 91, 118, 0.68);
+}
+
+.mh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mh-map-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mh-map-tag:hover {
+  background: rgba(56, 189, 248, 0.25);
+}
+.mh-right-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mh-score {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--gold);
+  background: rgba(255, 211, 74, 0.12);
+  border: 1px solid rgba(255, 211, 74, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.mh-min-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.mh-title {
+  margin: 9px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mh-sub {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.mh-progress-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 9px;
+}
+.mh-eq {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 3px;
+}
+#mission-hud.status-win .mh-eq {
+  color: var(--green);
+}
+#mission-hud.status-warn .mh-eq {
+  color: var(--danger);
+}
+.mh-prog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mh-prog-row b {
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+/* Các nút tuỳ chỉnh nhanh nhiệm vụ ngay trên HUD */
+.mh-controls {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mh-ctl-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mh-ctl-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.mh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mh-chip {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+.mh-chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.mh-chip.active {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.mh-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mh-actions button {
+  flex: 1;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+.mh-btn-win {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  border-color: rgba(93, 255, 168, 0.6) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Hộp thoại lớn chọn Map & Nhiệm vụ */
+#map-modal .modal-card {
+  width: min(880px, 100%);
+  padding: 20px 24px;
+}
+.mm-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 4px 0 14px;
+}
+.mm-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  margin: 14px 0 8px;
+}
+
+.mm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.mm-preset-btn {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(139, 92, 246, 0.18));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #e0f2fe;
+}
+.mm-preset-btn:hover {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(139, 92, 246, 0.32));
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.mm-card {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.16s, background 0.16s;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mm-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+.mm-card.selected {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+.mm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mm-icon {
+  font-size: 22px;
+}
+.mm-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  color: #e9d5ff;
+}
+.mm-badge.classic {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+}
+.mm-card h4 {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+.mm-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+.mm-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.mm-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  #mission-hud {
+    width: auto;
+    left: 8px;
+    right: 8px;
+    top: 58px;
+  }
+}
+
